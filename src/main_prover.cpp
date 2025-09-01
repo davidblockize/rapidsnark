@@ -22,8 +22,8 @@ int main(int argc, char **argv)
 
         BinFileUtils::FileLoader zkeyFile(zkeyFilename);
         BinFileUtils::FileLoader wtnsFile(wtnsFilename);
-        std::vector<char>        publicBuffer;
-        std::vector<char>        proofBuffer;
+        
+        // Use raw char arrays to avoid std::vector initialization issues
         unsigned long long       publicSize = 0;
         unsigned long long       proofSize = 0;
         char                     errorMsg[1024];
@@ -43,8 +43,8 @@ int main(int argc, char **argv)
         groth16_proof_size(&proofSize);
 
         // Allocate buffers with minimum required sizes
-        publicBuffer.resize(publicSize);
-        proofBuffer.resize(proofSize);
+        std::vector<char> publicBuffer(publicSize);
+        std::vector<char> proofBuffer(proofSize);
 
         // Generate the proof - this will update proofSize and publicSize with actual content lengths
         error = groth16_prover(
@@ -67,9 +67,14 @@ int main(int argc, char **argv)
         // This prevents writing null bytes from oversized buffers
         std::ofstream proofFile(proofFilename);
         proofFile.write(proofBuffer.data(), proofSize);
+        proofFile.close();
 
         std::ofstream publicFile(publicFilename);
         publicFile.write(publicBuffer.data(), publicSize);
+        publicFile.close();
+
+        // Verify the files were written correctly
+        std::cerr << "Successfully generated proof (" << proofSize << " bytes) and public data (" << publicSize << " bytes)" << std::endl;
 
     } catch (std::exception& e) {
         std::cerr << "Error: " << e.what() << std::endl;

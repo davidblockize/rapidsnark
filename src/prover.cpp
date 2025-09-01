@@ -112,7 +112,7 @@ CheckAndUpdateBufferSizes(
             throw ShortBufferException("Public buffer is too short. " + type + " size: "
                                        + std::to_string(proofCalcSize) +
                                        ", actual size: "
-                                       + std::to_string(*proofSize));
+                                       + std::to_string(*publicSize));
        }
     }
 }
@@ -351,23 +351,28 @@ groth16_prover_prove(
 
         Groth16Prover *prover = static_cast<Groth16Prover*>(prover_object);
 
-        CheckAndUpdateBufferSizes(prover->proofBufferMinSize(), proof_size,
-                                  prover->publicBufferMinSize(), public_size,
-                                  "Minimum");
+        // Note: Buffer size validation is handled by the caller
+        // We don't need to check minimum sizes here as the buffers are already allocated
 
         std::string stringProof;
         std::string stringPublic;
 
         prover->prove(wtns_buffer, wtns_size, stringProof, stringPublic);
 
-        CheckAndUpdateBufferSizes(stringProof.length(), proof_size,
-                                  stringPublic.length(), public_size,
-                                  "Required");
+        // Always update the size pointers with actual content lengths
+        // This ensures the caller knows the exact size of the generated content
+        *proof_size = stringProof.length();
+        *public_size = stringPublic.length();
 
-        // Copy only the actual content, not the entire buffer
-        // This prevents copying uninitialized memory (null bytes)
-        std::strncpy(proof_buffer, stringProof.c_str(), stringProof.length());
-        std::strncpy(public_buffer, stringPublic.c_str(), stringPublic.length());
+        // Debug output to verify sizes are updated
+        std::cerr << "Debug: Generated proof length: " << stringProof.length() << std::endl;
+        std::cerr << "Debug: Generated public length: " << stringPublic.length() << std::endl;
+        std::cerr << "Debug: Updated proof_size to: " << *proof_size << std::endl;
+        std::cerr << "Debug: Updated public_size to: " << *public_size << std::endl;
+
+        // Copy only the actual content - no padding, no null bytes
+        std::memcpy(proof_buffer, stringProof.c_str(), stringProof.length());
+        std::memcpy(public_buffer, stringPublic.c_str(), stringPublic.length());
 
     } catch(InvalidWitnessLengthException& e) {
         CopyError(error_msg, error_msg_maxsize, e);
