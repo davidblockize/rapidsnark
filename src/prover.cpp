@@ -2,6 +2,8 @@
 #include <string>
 #include <cstring>
 #include <stdexcept>
+#include <chrono>
+#include <iostream>
 #include <alt_bn128.hpp>
 #include <nlohmann/json.hpp>
 #include "prover.h"
@@ -130,10 +132,13 @@ public:
         : zkey(zkey_buffer, zkey_size, "zkey", 1),
           zkeyHeader(ZKeyUtils::loadHeader(&zkey))
     {
+        auto start = std::chrono::high_resolution_clock::now();
+        
         if (!PrimeIsValid(zkeyHeader->rPrime)) {
             throw std::invalid_argument("zkey curve not supported");
         }
 
+        auto makeProverStart = std::chrono::high_resolution_clock::now();
         prover = Groth16::makeProver<AltBn128::Engine>(
             zkeyHeader->nVars,
             zkeyHeader->nPublic,
@@ -151,6 +156,13 @@ public:
             zkey.getSectionData(8),    // pointsC
             zkey.getSectionData(9)     // pointsH1
         );
+        auto makeProverEnd = std::chrono::high_resolution_clock::now();
+        auto makeProverDuration = std::chrono::duration_cast<std::chrono::milliseconds>(makeProverEnd - makeProverStart);
+        std::cerr << "      makeProver execution: " << makeProverDuration.count() << " ms" << std::endl;
+        
+        auto end = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        std::cerr << "      Groth16Prover constructor total: " << duration.count() << " ms" << std::endl;
     }
 
     void prove(const void         *wtns_buffer,
@@ -158,8 +170,14 @@ public:
                std::string        &stringProof,
                std::string        &stringPublic)
     {
+        auto start = std::chrono::high_resolution_clock::now();
+        
+        auto wtnsLoadStart = std::chrono::high_resolution_clock::now();
         BinFileUtils::BinFile wtns(wtns_buffer, wtns_size, "wtns", 2);
         auto wtnsHeader = WtnsUtils::loadHeader(&wtns);
+        auto wtnsLoadEnd = std::chrono::high_resolution_clock::now();
+        auto wtnsLoadDuration = std::chrono::duration_cast<std::chrono::milliseconds>(wtnsLoadEnd - wtnsLoadStart);
+        std::cerr << "        Witness loading: " << wtnsLoadDuration.count() << " ms" << std::endl;
 
         if (zkeyHeader->nVars != wtnsHeader->nVars) {
             throw InvalidWitnessLengthException("Invalid witness length. Circuit: "
@@ -174,10 +192,22 @@ public:
 
         AltBn128::FrElement *wtnsData = (AltBn128::FrElement *)wtns.getSectionData(2);
 
+        auto coreProveStart = std::chrono::high_resolution_clock::now();
         auto proof = prover->prove(wtnsData);
+        auto coreProveEnd = std::chrono::high_resolution_clock::now();
+        auto coreProveDuration = std::chrono::duration_cast<std::chrono::milliseconds>(coreProveEnd - coreProveStart);
+        std::cerr << "        Core prover->prove(): " << coreProveDuration.count() << " ms" << std::endl;
 
+        auto jsonStart = std::chrono::high_resolution_clock::now();
         stringProof = proof->toJson().dump();
         stringPublic = BuildPublicString(wtnsData, zkeyHeader->nPublic);
+        auto jsonEnd = std::chrono::high_resolution_clock::now();
+        auto jsonDuration = std::chrono::duration_cast<std::chrono::milliseconds>(jsonEnd - jsonStart);
+        std::cerr << "        JSON serialization: " << jsonDuration.count() << " ms" << std::endl;
+        
+        auto end = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        std::cerr << "        Total prove() method: " << duration.count() << " ms" << std::endl;
     }
 
     unsigned long long proofBufferMinSize() const
@@ -257,6 +287,8 @@ groth16_prover_create(
     char                *error_msg,
     unsigned long long   error_msg_maxsize)
 {
+    auto start = std::chrono::high_resolution_clock::now();
+    
     try {
         if (prover_object == NULL) {
             throw std::invalid_argument("Null prover object");
@@ -283,6 +315,10 @@ groth16_prover_create(
         CopyError(error_msg, error_msg_maxsize, "unknown error");
         return PROVER_ERROR;
     }
+
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    std::cerr << "    Groth16Prover constructor: " << duration.count() << " ms" << std::endl;
 
     return PROVER_OK;
 }
@@ -324,6 +360,8 @@ groth16_prover_prove(
     char                *error_msg,
     unsigned long long   error_msg_maxsize)
 {
+    auto start = std::chrono::high_resolution_clock::now();
+    
     try {
         if (prover_object == NULL) {
             throw std::invalid_argument("Null prover object");
@@ -357,7 +395,12 @@ groth16_prover_prove(
         std::string stringProof;
         std::string stringPublic;
 
+        // Time the actual proof generation
+        auto proveStart = std::chrono::high_resolution_clock::now();
         prover->prove(wtns_buffer, wtns_size, stringProof, stringPublic);
+        auto proveEnd = std::chrono::high_resolution_clock::now();
+        auto proveDuration = std::chrono::duration_cast<std::chrono::milliseconds>(proveEnd - proveStart);
+        std::cerr << "    Core prove() execution: " << proveDuration.count() << " ms" << std::endl;
 
         // Always update the size pointers with actual content lengths
         // This ensures the caller knows the exact size of the generated content
@@ -422,19 +465,28 @@ groth16_prover(
     char                *error_msg,
     unsigned long long   error_msg_maxsize)
 {
+    auto totalStart = std::chrono::high_resolution_clock::now();
+    
     void *prover = NULL;
 
+    // Time prover creation
+    auto createStart = std::chrono::high_resolution_clock::now();
     int error = groth16_prover_create(
                     &prover,
                     zkey_buffer,
                     zkey_size,
                     error_msg,
                     error_msg_maxsize);
+    auto createEnd = std::chrono::high_resolution_clock::now();
+    auto createDuration = std::chrono::duration_cast<std::chrono::milliseconds>(createEnd - createStart);
+    std::cerr << "  Prover creation: " << createDuration.count() << " ms" << std::endl;
 
     if (error != PROVER_OK) {
         return error;
     }
 
+    // Time proof generation
+    auto proveStart = std::chrono::high_resolution_clock::now();
     error = groth16_prover_prove(
                     prover,
                     wtns_buffer,
@@ -445,8 +497,20 @@ groth16_prover(
                     public_size,
                     error_msg,
                     error_msg_maxsize);
+    auto proveEnd = std::chrono::high_resolution_clock::now();
+    auto proveDuration = std::chrono::duration_cast<std::chrono::milliseconds>(proveEnd - proveStart);
+    std::cerr << "  Proof generation: " << proveDuration.count() << " ms" << std::endl;
 
+    // Time cleanup
+    auto cleanupStart = std::chrono::high_resolution_clock::now();
     groth16_prover_destroy(prover);
+    auto cleanupEnd = std::chrono::high_resolution_clock::now();
+    auto cleanupDuration = std::chrono::duration_cast<std::chrono::milliseconds>(cleanupEnd - cleanupStart);
+    std::cerr << "  Prover cleanup: " << cleanupDuration.count() << " ms" << std::endl;
+
+    auto totalEnd = std::chrono::high_resolution_clock::now();
+    auto totalDuration = std::chrono::duration_cast<std::chrono::milliseconds>(totalEnd - totalStart);
+    std::cerr << "  Total groth16_prover time: " << totalDuration.count() << " ms" << std::endl;
 
     return error;
 }
