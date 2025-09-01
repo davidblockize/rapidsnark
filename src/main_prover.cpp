@@ -28,6 +28,7 @@ int main(int argc, char **argv)
         unsigned long long       proofSize = 0;
         char                     errorMsg[1024];
 
+        // Get the minimum required buffer sizes
         int error = groth16_public_size_for_zkey_buf(
                      zkeyFile.dataBuffer(),
                      zkeyFile.dataSize(),
@@ -41,18 +42,20 @@ int main(int argc, char **argv)
 
         groth16_proof_size(&proofSize);
 
+        // Allocate buffers with minimum required sizes
         publicBuffer.resize(publicSize);
         proofBuffer.resize(proofSize);
 
+        // Generate the proof - this will update proofSize and publicSize with actual content lengths
         error = groth16_prover(
                    zkeyFile.dataBuffer(),
                    zkeyFile.dataSize(),
                    wtnsFile.dataBuffer(),
                    wtnsFile.dataSize(),
                    proofBuffer.data(),
-                   &proofSize,
+                   &proofSize,        // This gets updated with actual proof content length
                    publicBuffer.data(),
-                   &publicSize,
+                   &publicSize,       // This gets updated with actual public data length
                    errorMsg,
                    sizeof(errorMsg));
 
@@ -60,6 +63,8 @@ int main(int argc, char **argv)
             throw std::runtime_error(errorMsg);
         }
 
+        // Write only the actual content using the updated sizes
+        // This prevents writing null bytes from oversized buffers
         std::ofstream proofFile(proofFilename);
         proofFile.write(proofBuffer.data(), proofSize);
 

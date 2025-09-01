@@ -364,8 +364,10 @@ groth16_prover_prove(
                                   stringPublic.length(), public_size,
                                   "Required");
 
-        std::strncpy(proof_buffer, stringProof.c_str(), *proof_size);
-        std::strncpy(public_buffer, stringPublic.c_str(), *public_size);
+        // Copy only the actual content, not the entire buffer
+        // This prevents copying uninitialized memory (null bytes)
+        std::strncpy(proof_buffer, stringProof.c_str(), stringProof.length());
+        std::strncpy(public_buffer, stringPublic.c_str(), stringPublic.length());
 
     } catch(InvalidWitnessLengthException& e) {
         CopyError(error_msg, error_msg_maxsize, e);
