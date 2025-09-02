@@ -65,8 +65,8 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
         (uint8_t *)wtns,  // B1  
         (uint8_t *)((uint64_t)wtns + (nPublic + 1) * sW)  // C
     };
-    std::vector<unsigned int> g1ScalarSizes = {sW, sW, sW};
-    std::vector<unsigned int> g1NArray = {nVars, nVars, nVars - nPublic - 1};
+    std::vector<uint64_t> g1ScalarSizes = {static_cast<uint64_t>(sW), static_cast<uint64_t>(sW), static_cast<uint64_t>(sW)};
+    std::vector<uint64_t> g1NArray = {static_cast<uint64_t>(nVars), static_cast<uint64_t>(nVars), static_cast<uint64_t>(nVars - nPublic - 1)};
     
     // Execute batch MSM for G1 operations (A, B1, C)
     E.g1.multiMulByScalarMSMBatch(g1Results, g1BasesArray, g1ScalarsArray, 
