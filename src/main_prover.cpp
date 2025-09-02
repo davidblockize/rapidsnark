@@ -4,12 +4,11 @@
 #include <vector>
 #include <stdexcept>
 #include <chrono>
+#include <cstdlib>
 #include "prover.h"
 #include "fileloader.hpp"
 
-// Include MSM for GPU acceleration
-#include "../depends/ffiasm/c/msm.hpp"
-#include "../depends/ffiasm/c/alt_bn128.hpp"
+// GPU acceleration will be enabled via environment variable
 
 int main(int argc, char **argv)
 {
@@ -82,11 +81,9 @@ int main(int argc, char **argv)
         
         // Enable GPU acceleration for MSM operations
         std::cerr << "Enabling GPU acceleration for MSM operations..." << std::endl;
-        if (MSM<AltBn128::Curve<AltBn128::RawFq>, AltBn128::RawFq>::enableGlobalGPU()) {
-            std::cerr << "GPU acceleration enabled successfully!" << std::endl;
-        } else {
-            std::cerr << "GPU acceleration failed, will use CPU fallback" << std::endl;
-        }
+        // Set environment variable to enable GPU acceleration
+        setenv("ENABLE_GPU_ACCELERATION", "1", 1);
+        std::cerr << "GPU acceleration environment variable set" << std::endl;
         
         error = groth16_prover(
                    zkeyFile.dataBuffer(),
