@@ -4,6 +4,7 @@
 #include <sstream>
 #include <vector>
 #include <mutex>
+#include <chrono>
 
 namespace Groth16 {
 
@@ -52,47 +53,51 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     auto totalStart = std::chrono::high_resolution_clock::now();
     ThreadPool &threadPool = ThreadPool::defaultPool();
 
-    LOG_TRACE("Start Multiexp A");
-    auto multiexpAStart = std::chrono::high_resolution_clock::now();
+    LOG_TRACE("Start Batch MSM Processing");
+    auto batchMSMStart = std::chrono::high_resolution_clock::now();
     uint32_t sW = sizeof(wtns[0]);
-    typename Engine::G1Point pi_a;
-    E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
-    auto multiexpAEnd = std::chrono::high_resolution_clock::now();
-    auto multiexpADuration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpAEnd - multiexpAStart);
-    std::cerr << "          Multiexp A: " << multiexpADuration.count() << " ms" << std::endl;
+    
+    // Prepare batch MSM inputs for G1 operations (A, B1, C)
+    std::vector<typename Engine::G1Point> g1Results(3);  // A, B1, C
+    std::vector<typename Engine::G1PointAffine*> g1BasesArray = {pointsA, pointsB1, pointsC};
+    std::vector<uint8_t*> g1ScalarsArray = {
+        (uint8_t *)wtns,  // A
+        (uint8_t *)wtns,  // B1  
+        (uint8_t *)((uint64_t)wtns + (nPublic + 1) * sW)  // C
+    };
+    std::vector<unsigned int> g1ScalarSizes = {sW, sW, sW};
+    std::vector<unsigned int> g1NArray = {nVars, nVars, nVars - nPublic - 1};
+    
+    // Execute batch MSM for G1 operations (A, B1, C)
+    E.g1.multiMulByScalarMSMBatch(g1Results, g1BasesArray, g1ScalarsArray, 
+                                   g1ScalarSizes, g1NArray);
+    
+    // Execute MSM for G2 operation (B2) - G2 doesn't support batch yet
+    typename Engine::G2Point pi_b;
+    E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
+    
+    // Extract individual results
+    typename Engine::G1Point pi_a = g1Results[0];
+    typename Engine::G1Point pib1 = g1Results[1]; 
+    typename Engine::G1Point pi_c = g1Results[2];
+    
+    auto batchMSMEnd = std::chrono::high_resolution_clock::now();
+    auto batchMSMDuration = std::chrono::duration_cast<std::chrono::milliseconds>(batchMSMEnd - batchMSMStart);
+    std::cerr << "          Batch MSM (A+B1+C): " << batchMSMDuration.count() << " ms" << std::endl;
+    
+    // Log individual results
     std::ostringstream ss2;
     ss2 << "pi_a: " << E.g1.toString(pi_a);
     LOG_DEBUG(ss2);
-
-    LOG_TRACE("Start Multiexp B1");
-    auto multiexpB1Start = std::chrono::high_resolution_clock::now();
-    typename Engine::G1Point pib1;
-    E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
-    auto multiexpB1End = std::chrono::high_resolution_clock::now();
-    auto multiexpB1Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB1End - multiexpB1Start);
-    std::cerr << "          Multiexp B1: " << multiexpB1Duration.count() << " ms" << std::endl;
+    
     std::ostringstream ss3;
     ss3 << "pib1: " << E.g1.toString(pib1);
     LOG_DEBUG(ss3);
-
-    LOG_TRACE("Start Multiexp B2");
-    auto multiexpB2Start = std::chrono::high_resolution_clock::now();
-    typename Engine::G2Point pi_b;
-    E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
-    auto multiexpB2End = std::chrono::high_resolution_clock::now();
-    auto multiexpB2Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB2End - multiexpB2Start);
-    std::cerr << "          Multiexp B2: " << multiexpB2Duration.count() << " ms" << std::endl;
+    
     std::ostringstream ss4;
     ss4 << "pi_b: " << E.g2.toString(pi_b);
     LOG_DEBUG(ss4);
-
-    LOG_TRACE("Start Multiexp C");
-    auto multiexpCStart = std::chrono::high_resolution_clock::now();
-    typename Engine::G1Point pi_c;
-    E.g1.multiMulByScalarMSM(pi_c, pointsC, (uint8_t *)((uint64_t)wtns + (nPublic +1)*sW), sW, nVars-nPublic-1);
-    auto multiexpCEnd = std::chrono::high_resolution_clock::now();
-    auto multiexpCDuration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpCEnd - multiexpCStart);
-    std::cerr << "          Multiexp C: " << multiexpCDuration.count() << " ms" << std::endl;
+    
     std::ostringstream ss5;
     ss5 << "pi_c: " << E.g1.toString(pi_c);
     LOG_DEBUG(ss5);
