@@ -7,6 +7,10 @@
 #include "prover.h"
 #include "fileloader.hpp"
 
+// Include MSM for GPU acceleration
+#include "../depends/ffiasm/c/msm.hpp"
+#include "../depends/ffiasm/c/alt_bn128.hpp"
+
 int main(int argc, char **argv)
 {
     if (argc != 5) {
@@ -75,6 +79,15 @@ int main(int argc, char **argv)
         // Step 5: Generate the proof
         auto step5Start = std::chrono::high_resolution_clock::now();
         std::cerr << "Step 5: Generating proof (this may take a while)..." << std::endl;
+        
+        // Enable GPU acceleration for MSM operations
+        std::cerr << "Enabling GPU acceleration for MSM operations..." << std::endl;
+        if (MSM<AltBn128::Curve<AltBn128::RawFq>, AltBn128::RawFq>::enableGlobalGPU()) {
+            std::cerr << "GPU acceleration enabled successfully!" << std::endl;
+        } else {
+            std::cerr << "GPU acceleration failed, will use CPU fallback" << std::endl;
+        }
+        
         error = groth16_prover(
                    zkeyFile.dataBuffer(),
                    zkeyFile.dataSize(),
