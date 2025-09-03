@@ -4,11 +4,8 @@
 #include <vector>
 #include <stdexcept>
 #include <chrono>
-#include <cstdlib>
 #include "prover.h"
 #include "fileloader.hpp"
-
-// GPU acceleration will be enabled via environment variable
 
 int main(int argc, char **argv)
 {
@@ -78,13 +75,6 @@ int main(int argc, char **argv)
         // Step 5: Generate the proof
         auto step5Start = std::chrono::high_resolution_clock::now();
         std::cerr << "Step 5: Generating proof (this may take a while)..." << std::endl;
-        
-        // Enable GPU acceleration for MSM operations
-        std::cerr << "Enabling GPU acceleration for MSM operations..." << std::endl;
-        // Set environment variable to enable GPU acceleration
-        setenv("ENABLE_GPU_ACCELERATION", "1", 1);
-        std::cerr << "GPU acceleration environment variable set" << std::endl;
-        
         error = groth16_prover(
                    zkeyFile.dataBuffer(),
                    zkeyFile.dataSize(),
