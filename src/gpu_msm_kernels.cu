@@ -19,7 +19,6 @@
 // Additional compatibility fixes
 #ifdef __GNUC__
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-command-line-argument"
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #pragma GCC diagnostic ignored "-Wformat-truncation"
 #endif
