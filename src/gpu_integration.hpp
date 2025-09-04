@@ -16,13 +16,12 @@ template <typename Curve, typename BaseField>
 class GPUEnabledMSM {
 private:
     Curve& g;
-    MSM<Curve, BaseField> msm;
     std::unique_ptr<GPU_MSM::GPUMSM<Curve>> gpuMSM;
     GPU_MSM::GPUMSMConfig gpuConfig;
     bool gpuAvailable;
     
 public:
-    GPUEnabledMSM(Curve &_g) : g(_g), msm(_g), gpuAvailable(false) {
+    GPUEnabledMSM(Curve &_g) : g(_g), gpuAvailable(false) {
         // Initialize GPU MSM
         gpuMSM = std::unique_ptr<GPU_MSM::GPUMSM<Curve>>(new GPU_MSM::GPUMSM<Curve>(gpuConfig));
         gpuAvailable = gpuMSM->initialize();
@@ -93,10 +92,6 @@ public:
             GPU_MSM::GPUPerformanceMonitor::getInstance().printStatistics();
         }
     }
-    
-private:
-    Curve &g;
-    MSM<Curve, BaseField> cpuMSM; // Fallback CPU implementation
 };
 
 // Specialized implementations for G1 and G2
