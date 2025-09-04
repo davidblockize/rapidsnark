@@ -1,0 +1,159 @@
+# GPU-accelerated rapidsnark CMakeLists.txt
+# This file shows how to modify the existing CMakeLists.txt to include GPU support
+
+# Add CUDA support
+find_package(CUDA REQUIRED)
+enable_language(CUDA)
+
+# Set CUDA properties
+set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY CUDA_ARCHITECTURES 75 80 86) # RTX 20xx, 30xx, 40xx series
+
+# Add GPU-specific definitions
+add_definitions(-DUSE_GPU_ACCELERATION)
+
+# GPU source files
+set(GPU_SOURCES
+    gpu_msm.hpp
+    gpu_msm.cpp
+    gpu_integration.hpp
+    gpu_integration.cpp
+    gpu_msm_kernels.cu
+)
+
+# Set CUDA properties for the kernel file
+set_source_files_properties(gpu_msm_kernels.cu PROPERTIES
+    CUDA_SEPARABLE_COMPILATION ON
+    CUDA_RESOLVE_DEVICE_SYMBOLS ON
+)
+
+# Create GPU library
+add_library(rapidsnark_gpu STATIC ${GPU_SOURCES})
+set_target_properties(rapidsnark_gpu PROPERTIES
+    CUDA_SEPARABLE_COMPILATION ON
+    CUDA_RESOLVE_DEVICE_SYMBOLS ON
+    POSITION_INDEPENDENT_CODE ON
+)
+
+# Link CUDA libraries
+target_link_libraries(rapidsnark_gpu 
+    ${CUDA_LIBRARIES}
+    ${CUDA_CUBLAS_LIBRARIES}
+    ${CUDA_CURAND_LIBRARIES}
+)
+
+# Include CUDA directories
+target_include_directories(rapidsnark_gpu PRIVATE
+    ${CUDA_INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../build
+    ${CMAKE_CURRENT_SOURCE_DIR}/../depends/ffiasm/c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../depends/json/single_include
+)
+
+# Compile definitions
+target_compile_definitions(rapidsnark_gpu PRIVATE
+    USE_GPU_ACCELERATION
+    ${GMP_DEFINIONS}
+)
+
+# Link with existing libraries
+target_link_libraries(rapidsnark_gpu 
+    fr 
+    fq 
+    ${GMP_LIB}
+)
+
+# Create GPU-enabled prover
+add_executable(prover_gpu main_prover.cpp)
+target_link_libraries(prover_gpu 
+    rapidsnark_gpu
+    rapidsnarkStatic
+    fr 
+    fq 
+    ${GMP_LIB}
+    ${CUDA_LIBRARIES}
+)
+
+# Set CUDA properties for the prover
+set_target_properties(prover_gpu PROPERTIES
+    CUDA_SEPARABLE_COMPILATION ON
+    CUDA_RESOLVE_DEVICE_SYMBOLS ON
+)
+
+# Include directories for prover
+target_include_directories(prover_gpu PRIVATE
+    ${CUDA_INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../build
+    ${CMAKE_CURRENT_SOURCE_DIR}/../depends/ffiasm/c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../depends/json/single_include
+)
+
+# Compile definitions for prover
+target_compile_definitions(prover_gpu PRIVATE
+    USE_GPU_ACCELERATION
+    ${GMP_DEFINIONS}
+)
+
+# OpenMP support for GPU version
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(prover_gpu OpenMP::OpenMP_CXX)
+    target_compile_definitions(prover_gpu PRIVATE USE_OPENMP)
+endif()
+
+# Threading support
+if((USE_LOGGER OR NOT USE_OPENMP) AND NOT TARGET_PLATFORM MATCHES "android")
+    target_link_libraries(prover_gpu pthread)
+endif()
+
+# Sodium support
+if(USE_SODIUM)
+    target_link_libraries(prover_gpu sodium)
+endif()
+
+# Installation
+install(TARGETS prover_gpu rapidsnark_gpu
+    RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/bin
+    LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+)
+
+# GPU-specific tests
+option(BUILD_GPU_TESTS "Build GPU tests" OFF)
+
+if(BUILD_GPU_TESTS)
+    enable_testing()
+    
+    # Create GPU test executable
+    add_executable(test_gpu_msm test_gpu_msm.cpp)
+    target_link_libraries(test_gpu_msm 
+        rapidsnark_gpu
+        fr 
+        fq 
+        ${GMP_LIB}
+        ${CUDA_LIBRARIES}
+    )
+    
+    # Add GPU test
+    add_test(NAME test_gpu_msm COMMAND test_gpu_msm
+            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/testdata)
+endif()
+
+# Print GPU configuration
+message(STATUS "GPU Acceleration: ENABLED")
+message(STATUS "CUDA Version: ${CUDA_VERSION}")
+message(STATUS "CUDA Architecture: ${CUDA_ARCHITECTURES}")
+message(STATUS "CUDA Libraries: ${CUDA_LIBRARIES}")
+
+# Check for GPU availability
+execute_process(
+    COMMAND nvidia-smi --query-gpu=name --format=csv,noheader,nounits
+    OUTPUT_VARIABLE GPU_NAMES
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+if(GPU_NAMES)
+    message(STATUS "Available GPUs: ${GPU_NAMES}")
+else()
+    message(WARNING "No NVIDIA GPUs detected. GPU acceleration will not be available.")
+endif()

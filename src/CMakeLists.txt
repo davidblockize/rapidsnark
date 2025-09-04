@@ -14,6 +14,11 @@ if(DEFINED BITS_PER_CHUNK)
     add_definitions(-DMSM_BITS_PER_CHUNK=${BITS_PER_CHUNK})
 endif()
 
+# GPU Acceleration Support
+if(USE_GPU_ACCELERATION)
+    add_definitions(-DUSE_GPU_ACCELERATION)
+endif()
+
 if(USE_ASM AND ARCH MATCHES "x86_64")
 
     if (CMAKE_HOST_SYSTEM_NAME MATCHES "Darwin" AND NOT TARGET_PLATFORM MATCHES "^android(_x86_64)?")
@@ -100,6 +105,25 @@ set(LIB_SOURCES
     ../depends/ffiasm/c/alt_bn128.cpp
     )
 
+# Add GPU sources if GPU acceleration is enabled
+if(USE_GPU_ACCELERATION)
+    set(GPU_SOURCES
+        gpu_msm.hpp
+        gpu_msm.cpp
+        gpu_integration.hpp
+        gpu_integration.cpp
+        gpu_msm_kernels.cu
+    )
+    
+    # Set CUDA properties for the kernel file
+    set_source_files_properties(gpu_msm_kernels.cu PROPERTIES
+        CUDA_SEPARABLE_COMPILATION ON
+        CUDA_RESOLVE_DEVICE_SYMBOLS ON
+    )
+    
+    set(LIB_SOURCES ${LIB_SOURCES} ${GPU_SOURCES})
+endif()
+
 if(USE_LOGGER)
     set(LIB_SOURCES ${LIB_SOURCES} logger.cpp)
     add_definitions(-DUSE_LOGGER)
@@ -114,9 +138,27 @@ include_directories(
 add_library(rapidsnarkStatic STATIC ${LIB_SOURCES})
 set_target_properties(rapidsnarkStatic PROPERTIES OUTPUT_NAME rapidsnark)
 
+# Link CUDA libraries if GPU acceleration is enabled
+if(USE_GPU_ACCELERATION)
+    target_link_libraries(rapidsnarkStatic ${CUDA_LIBRARIES})
+    set_target_properties(rapidsnarkStatic PROPERTIES
+        CUDA_SEPARABLE_COMPILATION ON
+        CUDA_RESOLVE_DEVICE_SYMBOLS ON
+    )
+endif()
+
 add_library(rapidsnarkStaticFrFq STATIC ${LIB_SOURCES} ${FQ_SOURCES} ${FR_SOURCES})
 set_target_properties(rapidsnarkStaticFrFq PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_target_properties(rapidsnarkStaticFrFq PROPERTIES OUTPUT_NAME rapidsnark-fr-fq)
+
+# Link CUDA libraries if GPU acceleration is enabled
+if(USE_GPU_ACCELERATION)
+    target_link_libraries(rapidsnarkStaticFrFq ${CUDA_LIBRARIES})
+    set_target_properties(rapidsnarkStaticFrFq PROPERTIES
+        CUDA_SEPARABLE_COMPILATION ON
+        CUDA_RESOLVE_DEVICE_SYMBOLS ON
+    )
+endif()
 
 add_executable(prover main_prover.cpp)
 target_link_libraries(prover rapidsnarkStatic)
@@ -125,6 +167,15 @@ add_executable(verifier main_verifier.cpp)
 target_link_libraries(verifier rapidsnarkStatic)
 
 add_library(rapidsnark SHARED ${LIB_SOURCES})
+
+# Link CUDA libraries if GPU acceleration is enabled
+if(USE_GPU_ACCELERATION)
+    target_link_libraries(rapidsnark ${CUDA_LIBRARIES})
+    set_target_properties(rapidsnark PROPERTIES
+        CUDA_SEPARABLE_COMPILATION ON
+        CUDA_RESOLVE_DEVICE_SYMBOLS ON
+    )
+endif()
 
 if((USE_LOGGER OR NOT USE_OPENMP) AND NOT TARGET_PLATFORM MATCHES "android")
     target_link_libraries(prover pthread)

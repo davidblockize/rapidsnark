@@ -4,6 +4,7 @@ include(cmake/platform.cmake)
 
 set(USE_ASM    ON CACHE BOOL "Use asm implementation for Fr and Fq")
 set(USE_OPENMP ON CACHE BOOL "Use OpenMP")
+set(USE_GPU_ACCELERATION OFF CACHE BOOL "Use GPU acceleration for MSM operations")
 
 project(rapidsnark LANGUAGES CXX C ASM)
 
@@ -13,6 +14,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 message("BITS_PER_CHUNK=" ${BITS_PER_CHUNK})
 message("USE_ASM=" ${USE_ASM})
 message("USE_OPENMP=" ${USE_OPENMP})
+message("USE_GPU_ACCELERATION=" ${USE_GPU_ACCELERATION})
 message("CMAKE_CROSSCOMPILING=" ${CMAKE_CROSSCOMPILING})
 
 message("GMP_PREFIX=" ${GMP_PREFIX})
@@ -47,6 +49,36 @@ if(USE_OPENMP)
             message("OpenMP is not used")
 
         endif()
+    endif()
+endif()
+
+# GPU Acceleration Support
+if(USE_GPU_ACCELERATION)
+    # Check for CUDA
+    find_package(CUDA REQUIRED)
+    enable_language(CUDA)
+    
+    # Set CUDA properties
+    set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY CUDA_ARCHITECTURES 75 80 86)
+    
+    # Add GPU definitions
+    add_definitions(-DUSE_GPU_ACCELERATION)
+    
+    message("CUDA Version: ${CUDA_VERSION}")
+    message("CUDA Libraries: ${CUDA_LIBRARIES}")
+    
+    # Check for GPU availability
+    execute_process(
+        COMMAND nvidia-smi --query-gpu=name --format=csv,noheader,nounits
+        OUTPUT_VARIABLE GPU_NAMES
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE GPU_CHECK_RESULT
+    )
+    
+    if(GPU_NAMES AND GPU_CHECK_RESULT EQUAL 0)
+        message("Available GPUs: ${GPU_NAMES}")
+    else()
+        message(WARNING "No NVIDIA GPUs detected. GPU acceleration will not be available.")
     endif()
 endif()
 

@@ -6,6 +6,45 @@ host:
 	cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../package && \
 	make -j$(nproc) -vvv && make install
 
+host_gpu:
+	@echo "Building rapidsnark with GPU acceleration..."
+	@if ! command -v nvcc >/dev/null 2>&1; then \
+		echo "Error: CUDA toolkit not found. Please install CUDA 11.0+ first."; \
+		echo "Visit: https://developer.nvidia.com/cuda-downloads"; \
+		exit 1; \
+	fi
+	@if ! nvidia-smi >/dev/null 2>&1; then \
+		echo "Error: NVIDIA GPU not detected or drivers not installed."; \
+		echo "Please ensure you have an NVIDIA GPU with proper drivers."; \
+		exit 1; \
+	fi
+	rm -rf build_prover_gpu && mkdir build_prover_gpu && cd build_prover_gpu && \
+	cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../package_gpu -DUSE_GPU_ACCELERATION=ON && \
+	make -j$(nproc) -vvv && make install
+	@echo "GPU-accelerated rapidsnark built successfully!"
+	@echo "Binary location: ./package_gpu/bin/prover"
+
+host_gpu_standalone:
+	@echo "Building rapidsnark with GPU acceleration (standalone CMakeLists)..."
+	@if ! command -v nvcc >/dev/null 2>&1; then \
+		echo "Error: CUDA toolkit not found. Please install CUDA 11.0+ first."; \
+		echo "Visit: https://developer.nvidia.com/cuda-downloads"; \
+		exit 1; \
+	fi
+	@if ! nvidia-smi >/dev/null 2>&1; then \
+		echo "Error: NVIDIA GPU not detected or drivers not installed."; \
+		echo "Please ensure you have an NVIDIA GPU with proper drivers."; \
+		exit 1; \
+	fi
+	cp src/CMakeLists_gpu.txt src/CMakeLists.txt.backup
+	cp src/CMakeLists_gpu.txt src/CMakeLists.txt
+	rm -rf build_prover_gpu && mkdir build_prover_gpu && cd build_prover_gpu && \
+	cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../package_gpu -DUSE_GPU_ACCELERATION=ON && \
+	make -j$(nproc) -vvv && make install
+	mv src/CMakeLists.txt.backup src/CMakeLists.txt
+	@echo "GPU-accelerated rapidsnark built successfully!"
+	@echo "Binary location: ./package_gpu/bin/prover"
+
 host_noasm:
 	rm -rf build_prover_noasm && mkdir build_prover_noasm && cd build_prover_noasm && \
 		cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../package_noasm -DUSE_ASM=NO && \
@@ -68,6 +107,7 @@ macos_x86_64:
 
 clean:
 	rm -rf build_prover \
+		build_prover_gpu \
 		build_prover_macos_arm64 \
 		build_prover_macos_x86_64 \
 		build_prover_android \
@@ -75,6 +115,7 @@ clean:
 		build_prover_ios \
 		build_prover_ios_simulator \
 		package \
+		package_gpu \
 		package_macos_arm64 \
 		package_macos_x86_64 \
 		package_android \
