@@ -98,8 +98,8 @@ private:
 };
 
 // Specialized implementations for G1 and G2
-using GPUEnabledG1MSM = GPUEnabledMSM<AltBn128::G1, AltBn128::RawFq>;
-using GPUEnabledG2MSM = GPUEnabledMSM<AltBn128::G2, AltBn128::F2Field<AltBn128::RawFq>>;
+using GPUEnabledG1MSM = GPUEnabledMSM<AltBn128::Engine::G1, AltBn128::Engine::F1>;
+using GPUEnabledG2MSM = GPUEnabledMSM<AltBn128::Engine::G2, AltBn128::Engine::F2>;
 
 // Global GPU MSM instances
 extern std::unique_ptr<GPUEnabledG1MSM> g_gpuG1MSM;

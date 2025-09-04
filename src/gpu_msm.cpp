@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <functional>
 #include <numeric>
+#include <cmath>
+#include <cstring>
 
 namespace GPU_MSM {
 
@@ -198,7 +200,7 @@ GPUMSMResult GPUMSM<Curve>::computeMSM(
         // Calculate optimal chunk size if not provided
         if (bitsPerChunk == 0) {
             bitsPerChunk = std::min(16ULL, std::max(3ULL, 
-                static_cast<uint64_t>(std::log2(nPoints) / 2)));
+                static_cast<uint64_t>(log2(nPoints) / 2)));
         }
         
         const uint64_t nBuckets = 1 << (bitsPerChunk - 1);
@@ -209,8 +211,8 @@ GPUMSMResult GPUMSM<Curve>::computeMSM(
         
         if (config.enablePinnedMemory) {
             // Use pinned memory for faster transfers
-            std::memcpy(pinned_bases, bases, nPoints * sizeof(typename Curve::PointAffine));
-            std::memcpy(pinned_scalars, scalars, nPoints * scalarSize);
+            memcpy(pinned_bases, bases, nPoints * sizeof(typename Curve::PointAffine));
+            memcpy(pinned_scalars, scalars, nPoints * scalarSize);
             
             memoryManager.copyToGPU(gpu_bases, pinned_bases, nPoints);
             memoryManager.copyToGPU(gpu_scalars, pinned_scalars, nPoints * scalarSize);
@@ -237,7 +239,7 @@ GPUMSMResult GPUMSM<Curve>::computeMSM(
         if (config.enablePinnedMemory) {
             memoryManager.copyFromGPU(pinned_result, gpu_result, 1);
             memoryManager.synchronize();
-            std::memcpy(&result, pinned_result, sizeof(typename Curve::Point));
+            memcpy(&result, pinned_result, sizeof(typename Curve::Point));
         } else {
             memoryManager.copyFromGPU(&result, gpu_result, 1);
             memoryManager.synchronize();
@@ -411,8 +413,7 @@ double GPUPerformanceMonitor::getAverageThroughput() const {
     return totalPoints / (totalTime / 1000.0); // Convert ms to seconds
 }
 
-// Explicit template instantiations
-template class GPUMSM<AltBn128::G1>;
-template class GPUMSM<AltBn128::G2>;
+// Explicit template instantiations will be done in a separate file
+// to avoid circular dependency issues
 
 } // namespace GPU_MSM
