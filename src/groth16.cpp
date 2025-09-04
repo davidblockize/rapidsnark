@@ -64,7 +64,7 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     // Try GPU acceleration first, fall back to CPU if needed
     if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 100000) {
         std::cerr << "          Using GPU acceleration for Multiexp A..." << std::endl;
-        GPU_Integration::runGPUMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
+        GPU_Integration::g_gpuG1MSM->run(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
     } else {
         std::cerr << "          Using CPU multiMulByScalar for Multiexp A..." << std::endl;
         E.g1.multiMulByScalar(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
@@ -84,7 +84,7 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     // Try GPU acceleration first, fall back to CPU if needed
     if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 100000) {
         std::cerr << "          Using GPU acceleration for Multiexp B1..." << std::endl;
-        GPU_Integration::runGPUMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
+        GPU_Integration::g_gpuG1MSM->run(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
     } else {
         std::cerr << "          Using CPU multiMulByScalar for Multiexp B1..." << std::endl;
         E.g1.multiMulByScalar(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
@@ -104,7 +104,7 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     // Try GPU acceleration first, fall back to CPU if needed
     if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 100000) {
         std::cerr << "          Using GPU acceleration for Multiexp B2..." << std::endl;
-        GPU_Integration::runGPUMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
+        GPU_Integration::g_gpuG2MSM->run(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
     } else {
         std::cerr << "          Using CPU multiMulByScalar for Multiexp B2..." << std::endl;
         E.g2.multiMulByScalar(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
