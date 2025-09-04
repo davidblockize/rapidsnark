@@ -51,54 +51,6 @@ struct G2Point {
     uint64_t zzz[8]; // z^3
 };
 
-// Field arithmetic functions for AltBn128
-__device__ void field_sub(uint64_t* result, const uint64_t* a, const uint64_t* b) {
-    // AltBn128 field subtraction: result = a - b (mod p)
-    // p = 21888242871839275222246405745257275088548364400416034343698204186575808495617
-    uint64_t p[4] = {0x43e1f593f0000001, 0x2833e84879b97091, 0xb85045b68181585d, 0x30644e72e131a029};
-    
-    uint64_t borrow = 0;
-    for (int i = 0; i < 4; i++) {
-        uint64_t temp = a[i] - borrow;
-        if (temp > a[i]) borrow = 1;
-        else borrow = 0;
-        
-        if (temp < b[i]) borrow = 1;
-        result[i] = temp - b[i];
-    }
-    
-    // If result is negative, add p
-    if (borrow) {
-        uint64_t carry = 0;
-        for (int i = 0; i < 4; i++) {
-            uint64_t temp = result[i] + carry;
-            carry = (temp < result[i]) ? 1 : 0;
-            temp += p[i];
-            carry += (temp < p[i]) ? 1 : 0;
-            result[i] = temp;
-        }
-    }
-}
-
-__device__ void field_add(uint64_t* result, const uint64_t* a, const uint64_t* b) {
-    // AltBn128 field addition: result = a + b (mod p)
-    uint64_t p[4] = {0x43e1f593f0000001, 0x2833e84879b97091, 0xb85045b68181585d, 0x30644e72e131a029};
-    
-    uint64_t carry = 0;
-    for (int i = 0; i < 4; i++) {
-        uint64_t temp = a[i] + carry;
-        carry = (temp < a[i]) ? 1 : 0;
-        temp += b[i];
-        carry += (temp < b[i]) ? 1 : 0;
-        result[i] = temp;
-    }
-    
-    // Reduce modulo p if necessary
-    if (carry || (result[3] >= p[3] && result[2] >= p[2] && 
-                  result[1] >= p[1] && result[0] >= p[0])) {
-        field_sub(result, result, p);
-    }
-}
 
 // Device constants for AltBn128 curve
 __constant__ uint64_t d_prime[4] = {
