@@ -11,6 +11,11 @@ project(rapidsnark LANGUAGES CXX C ASM)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Set CUDA flags early to avoid _Float128 compatibility issues
+if(USE_GPU_ACCELERATION)
+    include(cmake/cuda_compat.cmake)
+endif()
+
 message("BITS_PER_CHUNK=" ${BITS_PER_CHUNK})
 message("USE_ASM=" ${USE_ASM})
 message("USE_OPENMP=" ${USE_OPENMP})
@@ -54,19 +59,14 @@ endif()
 
 # GPU Acceleration Support
 if(USE_GPU_ACCELERATION)
+    # Set CUDA properties
+    set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY CUDA_ARCHITECTURES 75 80 86)
+    
     # Check for CUDA
     find_package(CUDA REQUIRED)
     
-    # Set CUDA compiler flags to fix compatibility issues
-    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D_Float128=__float128")
-    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-error=unused-command-line-argument")
-    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-unused-command-line-argument")
-    
     # Enable CUDA language
     enable_language(CUDA)
-    
-    # Set CUDA properties
-    set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY CUDA_ARCHITECTURES 75 80 86)
     
     # Add GPU definitions
     add_definitions(-DUSE_GPU_ACCELERATION)
