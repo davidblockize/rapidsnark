@@ -57,4 +57,8 @@ void printGPUPerformanceStats() {
     }
 }
 
+// Explicit template instantiations for the linker
+template class GPU_Integration::GPUEnabledMSM<AltBn128::Engine::G1, AltBn128::Engine::F1>;
+template class GPU_Integration::GPUEnabledMSM<AltBn128::Engine::G2, AltBn128::Engine::F2>;
+
 } // namespace GPU_Integration

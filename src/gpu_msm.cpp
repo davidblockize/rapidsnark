@@ -413,7 +413,8 @@ double GPUPerformanceMonitor::getAverageThroughput() const {
     return totalPoints / (totalTime / 1000.0); // Convert ms to seconds
 }
 
-// Explicit template instantiations will be done in a separate file
-// to avoid circular dependency issues
+// Explicit template instantiations for the linker
+template class GPU_MSM::GPUMSM<AltBn128::Engine::G1>;
+template class GPU_MSM::GPUMSM<AltBn128::Engine::G2>;
 
 } // namespace GPU_MSM
