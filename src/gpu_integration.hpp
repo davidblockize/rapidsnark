@@ -70,7 +70,7 @@ public:
         
         // Fall back to CPU implementation
         std::cerr << "Using CPU implementation for MSM with " << _n << " points" << std::endl;
-        cpuMSM.run(r, _bases, _scalars, _scalarSize, _n, _nThreads);
+        g.multiMulByScalarMSM(r, _bases, _scalars, _scalarSize, _n, _nThreads);
     }
     
     // Configuration methods
