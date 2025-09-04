@@ -51,6 +51,55 @@ struct G2Point {
     uint64_t zzz[8]; // z^3
 };
 
+// Field arithmetic functions for AltBn128
+__device__ void field_sub(uint64_t* result, const uint64_t* a, const uint64_t* b) {
+    // AltBn128 field subtraction: result = a - b (mod p)
+    // p = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+    uint64_t p[4] = {0x43e1f593f0000001, 0x2833e84879b97091, 0xb85045b68181585d, 0x30644e72e131a029};
+    
+    uint64_t borrow = 0;
+    for (int i = 0; i < 4; i++) {
+        uint64_t temp = a[i] - borrow;
+        if (temp > a[i]) borrow = 1;
+        else borrow = 0;
+        
+        if (temp < b[i]) borrow = 1;
+        result[i] = temp - b[i];
+    }
+    
+    // If result is negative, add p
+    if (borrow) {
+        uint64_t carry = 0;
+        for (int i = 0; i < 4; i++) {
+            uint64_t temp = result[i] + carry;
+            carry = (temp < result[i]) ? 1 : 0;
+            temp += p[i];
+            carry += (temp < p[i]) ? 1 : 0;
+            result[i] = temp;
+        }
+    }
+}
+
+__device__ void field_add(uint64_t* result, const uint64_t* a, const uint64_t* b) {
+    // AltBn128 field addition: result = a + b (mod p)
+    uint64_t p[4] = {0x43e1f593f0000001, 0x2833e84879b97091, 0xb85045b68181585d, 0x30644e72e131a029};
+    
+    uint64_t carry = 0;
+    for (int i = 0; i < 4; i++) {
+        uint64_t temp = a[i] + carry;
+        carry = (temp < a[i]) ? 1 : 0;
+        temp += b[i];
+        carry += (temp < b[i]) ? 1 : 0;
+        result[i] = temp;
+    }
+    
+    // Reduce modulo p if necessary
+    if (carry || (result[3] >= p[3] && result[2] >= p[2] && 
+                  result[1] >= p[1] && result[0] >= p[0])) {
+        field_sub(result, result, p);
+    }
+}
+
 // Device constants for AltBn128 curve
 __constant__ uint64_t d_prime[4] = {
     0x43e1f593f0000001, 0x2833e84879b97091, 0xb85045b68181585d, 0x30644e72e131a029
@@ -169,6 +218,27 @@ __device__ __forceinline__ void point_zero(G1Point* result) {
         result->zz[i] = 0;
         result->zzz[i] = 0;
     }
+}
+
+// Overloaded point_add for G1Point* parameters
+__device__ __forceinline__ void point_add(G1Point* result, const G1Point* a, const G1Point* b) {
+    // Simplified point addition for projective coordinates
+    // This is a placeholder implementation - real implementation would be much more complex
+    
+    if (a->z[0] == 0 && a->z[1] == 0 && a->z[2] == 0 && a->z[3] == 0) {
+        // a is point at infinity, result = b
+        point_copy(result, b);
+        return;
+    }
+    
+    if (b->z[0] == 0 && b->z[1] == 0 && b->z[2] == 0 && b->z[3] == 0) {
+        // b is point at infinity, result = a
+        point_copy(result, a);
+        return;
+    }
+    
+    // For now, just copy a to result (placeholder)
+    point_copy(result, a);
 }
 
 // Scalar slicing kernel
