@@ -1,15 +1,28 @@
-#include <cuda_runtime.h>
-#include <cuda.h>
-#include <stdint.h>
-#include <stdio.h>
-
-// Fix for _Float128 compatibility issues
+// Fix for _Float128 compatibility issues - MUST be first
 #ifndef _Float128
 #define _Float128 __float128
 #endif
 
 // Disable problematic math.h features
 #define _GLIBCXX_USE_FLOAT128 0
+#define __STDC_NO_ATOMICS__ 1
+#define __STDC_NO_COMPLEX__ 1
+#define __STDC_NO_THREADS__ 1
+#define __STDC_NO_VLA__ 1
+
+// Include CUDA headers
+#include <cuda_runtime.h>
+#include <cuda.h>
+#include <stdint.h>
+#include <stdio.h>
+
+// Additional compatibility fixes
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-command-line-argument"
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#pragma GCC diagnostic ignored "-Wformat-truncation"
+#endif
 
 // Forward declarations for AltBn128 structures
 // These would need to match the actual structure definitions
@@ -422,3 +435,8 @@ extern "C" void launchBucketAccumulationKernel(
         printf("Bucket accumulation kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
+
+// Restore GCC diagnostics
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
