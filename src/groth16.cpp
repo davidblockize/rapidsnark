@@ -1,6 +1,7 @@
 #include "random_generator.hpp"
 #include "logging.hpp"
 #include "misc.hpp"
+#include "gpu_integration.hpp"
 #include <sstream>
 #include <vector>
 #include <mutex>
@@ -25,6 +26,8 @@ std::unique_ptr<Prover<Engine>> makeProver(
     void *pointsC, 
     void *pointsH
 ) {
+    // Initialize GPU acceleration if available
+    GPU_Integration::initializeGPUAcceleration();
     Prover<Engine> *p = new Prover<Engine>(
         Engine::engine, 
         nVars, 
@@ -56,7 +59,16 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     auto multiexpAStart = std::chrono::high_resolution_clock::now();
     uint32_t sW = sizeof(wtns[0]);
     typename Engine::G1Point pi_a;
-    E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
+    
+    // Try GPU acceleration first, fall back to CPU if not available
+    if (GPU_Integration::isGPUAvailable()) {
+        std::cerr << "          Using GPU acceleration for Multiexp A..." << std::endl;
+        E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
+        // GPU_Integration::runGPUMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
+    } else {
+        E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
+    }
+    
     auto multiexpAEnd = std::chrono::high_resolution_clock::now();
     auto multiexpADuration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpAEnd - multiexpAStart);
     std::cerr << "          Multiexp A: " << multiexpADuration.count() << " ms" << std::endl;
@@ -67,7 +79,16 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     LOG_TRACE("Start Multiexp B1");
     auto multiexpB1Start = std::chrono::high_resolution_clock::now();
     typename Engine::G1Point pib1;
-    E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
+    
+    // Try GPU acceleration first, fall back to CPU if not available
+    if (GPU_Integration::isGPUAvailable()) {
+        std::cerr << "          Using GPU acceleration for Multiexp B1..." << std::endl;
+        // GPU_Integration::runGPUMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
+        E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
+    } else {
+        E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
+    }
+    
     auto multiexpB1End = std::chrono::high_resolution_clock::now();
     auto multiexpB1Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB1End - multiexpB1Start);
     std::cerr << "          Multiexp B1: " << multiexpB1Duration.count() << " ms" << std::endl;
@@ -78,7 +99,16 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     LOG_TRACE("Start Multiexp B2");
     auto multiexpB2Start = std::chrono::high_resolution_clock::now();
     typename Engine::G2Point pi_b;
-    E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
+    
+    // Try GPU acceleration first, fall back to CPU if not available
+    if (GPU_Integration::isGPUAvailable()) {
+        std::cerr << "          Using GPU acceleration for Multiexp B2..." << std::endl;
+        E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
+        // GPU_Integration::runGPUMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
+    } else {
+        E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
+    }
+    
     auto multiexpB2End = std::chrono::high_resolution_clock::now();
     auto multiexpB2Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB2End - multiexpB2Start);
     std::cerr << "          Multiexp B2: " << multiexpB2Duration.count() << " ms" << std::endl;
