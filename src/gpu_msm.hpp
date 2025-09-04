@@ -11,10 +11,6 @@
 
 // Forward declarations
 namespace AltBn128 {
-    struct G1PointAffine;
-    struct G1Point;
-    struct G2PointAffine;
-    struct G2Point;
     class Engine;
 }
 
