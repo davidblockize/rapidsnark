@@ -57,6 +57,10 @@ __constant__ uint64_t d_prime[4] = {
     0x43e1f593f0000001, 0x2833e84879b97091, 0xb85045b68181585d, 0x30644e72e131a029
 };
 
+// Forward declarations for field arithmetic functions
+__device__ void field_add(uint64_t* result, const uint64_t* a, const uint64_t* b);
+__device__ void field_sub(uint64_t* result, const uint64_t* a, const uint64_t* b);
+
 __constant__ uint64_t d_r_inv[4] = {
     0xac96341c4ffffffb, 0x36fc76959f60cd29, 0x666ea36f7879462c, 0x0e0a77c19a07df2f
 };
