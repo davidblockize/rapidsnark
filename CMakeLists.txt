@@ -9,9 +9,14 @@ set(USE_GPU_ACCELERATION OFF CACHE BOOL "Use GPU acceleration for MSM operations
 # Set CUDA flags BEFORE project declaration to avoid _Float128 compatibility issues
 # Specifically targeting GCC 13.3.0 + CUDA 12.8 compatibility
 if(USE_GPU_ACCELERATION)
-    # Minimal CUDA flags for basic compatibility
+    # CUDA flags to avoid header conflicts with GCC 13.3.0
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -std=c++11")
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -fno-strict-aliasing")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__CUDA_NO_HOST_STD_INCLUDES")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__CUDA_NO_HOST_STD_NAMESPACE")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__CUDA_NO_HOST_STD_ALGORITHM")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__CUDA_NO_HOST_STD_MEMORY")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__CUDA_NO_HOST_STD_TYPE_TRAITS")
 endif()
 
 project(rapidsnark LANGUAGES CXX C ASM)

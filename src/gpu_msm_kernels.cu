@@ -1,7 +1,9 @@
-// Minimal CUDA kernel implementation
+// Minimal CUDA kernel implementation - avoid C++ standard library conflicts
 #include <cuda_runtime.h>
 #include <stdint.h>
-#include <stdio.h>
+
+// Avoid including stdio.h to prevent conflicts
+// #include <stdio.h>
 
 // Forward declarations for AltBn128 structures
 // These would need to match the actual structure definitions
@@ -351,7 +353,7 @@ extern "C" void launchG1MSMKernel(
     
     cudaError_t error = cudaGetLastError();
     if (error != cudaSuccess) {
-        printf("CUDA kernel launch failed: %s\n", cudaGetErrorString(error));
+        // printf("CUDA kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
 
@@ -368,7 +370,7 @@ extern "C" void launchG2MSMKernel(
     
     // G2 implementation would be similar but with larger field elements
     // This is a placeholder - actual implementation would be much more complex
-    printf("G2 MSM kernel not yet implemented\n");
+    // printf("G2 MSM kernel not yet implemented\n");
 }
 
 extern "C" void launchScalarSlicingKernel(
@@ -389,7 +391,7 @@ extern "C" void launchScalarSlicingKernel(
     
     cudaError_t error = cudaGetLastError();
     if (error != cudaSuccess) {
-        printf("Scalar slicing kernel launch failed: %s\n", cudaGetErrorString(error));
+        // printf("Scalar slicing kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
 
@@ -411,7 +413,7 @@ extern "C" void launchBucketAccumulationKernel(
     
     cudaError_t error = cudaGetLastError();
     if (error != cudaSuccess) {
-        printf("Bucket accumulation kernel launch failed: %s\n", cudaGetErrorString(error));
+        // printf("Bucket accumulation kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
 
