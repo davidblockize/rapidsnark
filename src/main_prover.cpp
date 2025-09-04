@@ -7,6 +7,9 @@
 #include "prover.h"
 #include "fileloader.hpp"
 
+// Include ffiasm GPU integration for initialization
+#include "../depends/ffiasm/c/gpu/gpu_integration.hpp"
+
 int main(int argc, char **argv)
 {
     if (argc != 5) {
@@ -22,6 +25,10 @@ int main(int argc, char **argv)
         const std::string publicFilename = argv[4];
 
         auto totalStart = std::chrono::high_resolution_clock::now();
+        
+        // Initialize GPU acceleration
+        std::cerr << "Initializing GPU acceleration..." << std::endl;
+        ffiasm_gpu::GPUIntegration::initializeGPUAcceleration();
         
         // Step 1: Load zkey file
         BinFileUtils::FileLoader zkeyFile(zkeyFilename);

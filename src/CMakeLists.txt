@@ -113,15 +113,20 @@ set(LIB_SOURCES
 # Add GPU sources if GPU acceleration is enabled
 if(USE_GPU_ACCELERATION)
     set(GPU_SOURCES
-        gpu_msm.hpp
-        gpu_msm.cpp
-        gpu_integration.hpp
-        gpu_integration.cpp
-        gpu_msm_kernels.cu
+        ../depends/ffiasm/c/gpu/gpu_integration.hpp
+        ../depends/ffiasm/c/gpu/gpu_integration.cpp
+        ../depends/ffiasm/c/gpu/gpu_msm.hpp
+        ../depends/ffiasm/c/gpu/gpu_msm.cpp
+        ../depends/ffiasm/c/gpu/gpu_msm_kernels.cu
+        ../depends/ffiasm/c/gpu/gpu_msm_advanced.cu
     )
     
-    # Set CUDA properties for the kernel file
-    set_source_files_properties(gpu_msm_kernels.cu PROPERTIES
+    # Set CUDA properties for the kernel files
+    set_source_files_properties(../depends/ffiasm/c/gpu/gpu_msm_kernels.cu PROPERTIES
+        CUDA_SEPARABLE_COMPILATION ON
+        CUDA_RESOLVE_DEVICE_SYMBOLS ON
+    )
+    set_source_files_properties(../depends/ffiasm/c/gpu/gpu_msm_advanced.cu PROPERTIES
         CUDA_SEPARABLE_COMPILATION ON
         CUDA_RESOLVE_DEVICE_SYMBOLS ON
     )

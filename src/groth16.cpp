@@ -1,7 +1,6 @@
 #include "random_generator.hpp"
 #include "logging.hpp"
 #include "misc.hpp"
-#include "gpu_integration.hpp"
 #include <sstream>
 #include <vector>
 #include <mutex>
@@ -26,9 +25,6 @@ std::unique_ptr<Prover<Engine>> makeProver(
     void *pointsC, 
     void *pointsH
 ) {
-    // Initialize GPU acceleration with corrected implementation
-    GPU_Integration::initializeGPUAcceleration();
-    
     Prover<Engine> *p = new Prover<Engine>(
         Engine::engine, 
         nVars, 
@@ -61,14 +57,8 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     uint32_t sW = sizeof(wtns[0]);
     typename Engine::G1Point pi_a;
     
-    // Try GPU acceleration first, fall back to CPU if needed
-    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 50000) {
-        std::cerr << "          Using GPU acceleration for Multiexp A..." << std::endl;
-        GPU_Integration::g_gpuG1MSM->run(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
-    } else {
-        std::cerr << "          Using CPU multiMulByScalarMSM for Multiexp A..." << std::endl;
-        E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
-    }
+    // MSM with automatic GPU/CPU selection
+    E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
     
     auto multiexpAEnd = std::chrono::high_resolution_clock::now();
     auto multiexpADuration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpAEnd - multiexpAStart);
@@ -81,14 +71,8 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     auto multiexpB1Start = std::chrono::high_resolution_clock::now();
     typename Engine::G1Point pib1;
     
-    // Try GPU acceleration first, fall back to CPU if needed
-    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 50000) {
-        std::cerr << "          Using GPU acceleration for Multiexp B1..." << std::endl;
-        GPU_Integration::g_gpuG1MSM->run(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
-    } else {
-        std::cerr << "          Using CPU multiMulByScalarMSM for Multiexp B1..." << std::endl;
-        E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
-    }
+    // MSM with automatic GPU/CPU selection
+    E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
     
     auto multiexpB1End = std::chrono::high_resolution_clock::now();
     auto multiexpB1Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB1End - multiexpB1Start);
@@ -101,14 +85,8 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     auto multiexpB2Start = std::chrono::high_resolution_clock::now();
     typename Engine::G2Point pi_b;
     
-    // Try GPU acceleration first, fall back to CPU if needed
-    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 50000) {
-        std::cerr << "          Using GPU acceleration for Multiexp B2..." << std::endl;
-        GPU_Integration::g_gpuG2MSM->run(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
-    } else {
-        std::cerr << "          Using CPU multiMulByScalarMSM for Multiexp B2..." << std::endl;
-        E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
-    }
+    // MSM with automatic GPU/CPU selection
+    E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
     
     auto multiexpB2End = std::chrono::high_resolution_clock::now();
     auto multiexpB2Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB2End - multiexpB2Start);
