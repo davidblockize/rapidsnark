@@ -1,6 +1,8 @@
 #include "gpu_integration.hpp"
 #include "alt_bn128.hpp"
 #include <iostream>
+#include <string>
+#include <functional>
 
 namespace GPU_Integration {
 

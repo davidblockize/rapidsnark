@@ -6,6 +6,8 @@
 #include <memory>
 #include <vector>
 #include <chrono>
+#include <string>
+#include <functional>
 
 // Forward declarations
 namespace AltBn128 {

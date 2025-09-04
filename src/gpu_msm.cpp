@@ -3,6 +3,7 @@
 #include <iostream>
 #include <algorithm>
 #include <functional>
+#include <numeric>
 
 namespace GPU_MSM {
 

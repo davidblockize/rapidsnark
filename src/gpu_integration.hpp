@@ -6,6 +6,8 @@
 #include "alt_bn128.hpp"
 #include <memory>
 #include <chrono>
+#include <string>
+#include <functional>
 
 namespace GPU_Integration {
 
