@@ -1,23 +1,7 @@
-// Fix for _Float128 compatibility issues - MUST be first
-#ifndef _Float128
-#define _Float128 __float128
-#endif
-
-// Disable problematic math.h features
-// Note: These macros are now set via CMake flags
-
-// Include CUDA headers
+// Minimal CUDA kernel implementation
 #include <cuda_runtime.h>
-#include <cuda.h>
 #include <stdint.h>
 #include <stdio.h>
-
-// Additional compatibility fixes
-#ifdef __GNUC__
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#pragma GCC diagnostic ignored "-Wformat-truncation"
-#endif
 
 // Forward declarations for AltBn128 structures
 // These would need to match the actual structure definitions
@@ -431,7 +415,4 @@ extern "C" void launchBucketAccumulationKernel(
     }
 }
 
-// Restore GCC diagnostics
-#ifdef __GNUC__
-#pragma GCC diagnostic pop
-#endif
+// End of CUDA kernels
