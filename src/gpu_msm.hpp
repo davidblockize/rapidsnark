@@ -15,6 +15,12 @@ namespace AltBn128 {
     struct G1Point;
     struct G2PointAffine;
     struct G2Point;
+    class Engine;
+    template<typename T> class Curve;
+    class RawFq;
+    template<typename T> class F2Field;
+    typedef Curve<RawFq> G1;
+    typedef Curve<F2Field<RawFq>> G2;
 }
 
 namespace GPU_MSM {
@@ -172,15 +178,12 @@ private:
 };
 
 // Specialized implementations for different curves
+// Note: These will be implemented in the .cpp file where AltBn128 is fully available
 template<>
-class GPUMSM<AltBn128::Engine::G1> {
-    // G1-specific implementation
-};
+class GPUMSM<AltBn128::G1>;
 
 template<>
-class GPUMSM<AltBn128::Engine::G2> {
-    // G2-specific implementation
-};
+class GPUMSM<AltBn128::G2>;
 
 // CUDA kernel declarations (implemented in .cu files)
 extern "C" {

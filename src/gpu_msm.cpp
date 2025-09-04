@@ -412,7 +412,7 @@ double GPUPerformanceMonitor::getAverageThroughput() const {
 }
 
 // Explicit template instantiations
-template class GPUMSM<AltBn128::Engine::G1>;
-template class GPUMSM<AltBn128::Engine::G2>;
+template class GPUMSM<AltBn128::G1>;
+template class GPUMSM<AltBn128::G2>;
 
 } // namespace GPU_MSM
