@@ -18,10 +18,10 @@ host_gpu:
 		echo "Please ensure you have an NVIDIA GPU with proper drivers."; \
 		exit 1; \
 	fi
-	@echo "Setting up CUDA compatibility flags..."
-	@export CMAKE_CUDA_FLAGS="-Xcompiler -D_Float128=__float128 -Xcompiler -Wno-error=unused-command-line-argument -Xcompiler -Wno-unused-command-line-argument -Xcompiler -Wno-error=deprecated-declarations -Xcompiler -Wno-deprecated-declarations"; \
+	@echo "Setting up CUDA compatibility flags for GCC 13.3.0 + CUDA 12.8..."
+	@export CMAKE_CUDA_FLAGS="-Xcompiler -D_Float128=__float128 -Xcompiler -Wno-error=unused-command-line-argument -Xcompiler -Wno-unused-command-line-argument -Xcompiler -Wno-error=deprecated-declarations -Xcompiler -Wno-deprecated-declarations -Xcompiler -Wno-error=format-truncation -Xcompiler -Wno-format-truncation -Xcompiler -D__STDC_NO_ATOMICS__ -Xcompiler -D__STDC_NO_COMPLEX__ -Xcompiler -D__STDC_NO_THREADS__ -Xcompiler -D__STDC_NO_VLA__ -Xcompiler -std=c++17"; \
 	rm -rf build_prover_gpu && mkdir build_prover_gpu && cd build_prover_gpu && \
-	cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../package_gpu -DUSE_GPU_ACCELERATION=ON && \
+	cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../package_gpu -DUSE_GPU_ACCELERATION=ON -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCUDA_TOOLKIT_ROOT_DIR=/usr/local/cuda && \
 	make -j$(nproc) -vvv && make install
 	@echo "GPU-accelerated rapidsnark built successfully!"
 	@echo "Binary location: ./package_gpu/bin/prover"

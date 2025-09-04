@@ -7,6 +7,7 @@ set(USE_OPENMP ON CACHE BOOL "Use OpenMP")
 set(USE_GPU_ACCELERATION OFF CACHE BOOL "Use GPU acceleration for MSM operations")
 
 # Set CUDA flags BEFORE project declaration to avoid _Float128 compatibility issues
+# Specifically targeting GCC 13.3.0 + CUDA 12.8 compatibility
 if(USE_GPU_ACCELERATION)
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D_Float128=__float128")
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-error=unused-command-line-argument")
@@ -19,6 +20,10 @@ if(USE_GPU_ACCELERATION)
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__STDC_NO_COMPLEX__")
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__STDC_NO_THREADS__")
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D__STDC_NO_VLA__")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -std=c++17")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -fno-strict-aliasing")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-error=maybe-uninitialized")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-maybe-uninitialized")
 endif()
 
 project(rapidsnark LANGUAGES CXX C ASM)
