@@ -62,7 +62,7 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     typename Engine::G1Point pi_a;
     
     // Try GPU acceleration first, fall back to CPU if needed
-    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 100000) {
+    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 50000) {
         std::cerr << "          Using GPU acceleration for Multiexp A..." << std::endl;
         GPU_Integration::g_gpuG1MSM->run(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
     } else {
@@ -82,7 +82,7 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     typename Engine::G1Point pib1;
     
     // Try GPU acceleration first, fall back to CPU if needed
-    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 100000) {
+    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 50000) {
         std::cerr << "          Using GPU acceleration for Multiexp B1..." << std::endl;
         GPU_Integration::g_gpuG1MSM->run(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
     } else {
@@ -102,7 +102,7 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     typename Engine::G2Point pi_b;
     
     // Try GPU acceleration first, fall back to CPU if needed
-    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 100000) {
+    if (GPU_Integration::isGPUAccelerationAvailable() && nVars >= 50000) {
         std::cerr << "          Using GPU acceleration for Multiexp B2..." << std::endl;
         GPU_Integration::g_gpuG2MSM->run(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
     } else {

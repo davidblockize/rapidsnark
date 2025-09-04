@@ -79,7 +79,7 @@ bool GPUMSM<Curve>::initialize() {
     }
     
     memory_allocated = true;
-    std::cerr << "GPU MSM initialized successfully" << std::endl;
+    std::cerr << "GPU MSM initialized successfully (max batch size: " << config.maxPointsPerBatch << " points)" << std::endl;
     return true;
 }
 
@@ -172,7 +172,11 @@ void GPUMSM<Curve>::deallocatePinnedMemory() {
 
 template<typename Curve>
 bool GPUMSM<Curve>::shouldUseGPU(uint64_t nPoints) const {
-    return nPoints >= config.minPointsForGPU && memory_allocated;
+    bool result = nPoints >= config.minPointsForGPU && memory_allocated;
+    if (!result) {
+        std::cerr << "GPU rejected: nPoints=" << nPoints << ", minPoints=" << config.minPointsForGPU << ", memory_allocated=" << memory_allocated << std::endl;
+    }
+    return result;
 }
 
 template<typename Curve>
@@ -188,7 +192,13 @@ GPUMSMResult GPUMSM<Curve>::computeMSM(
     auto totalStart = std::chrono::high_resolution_clock::now();
     
     if (!shouldUseGPU(nPoints)) {
-        gpuResult.errorMessage = "GPU not suitable for this circuit size";
+        if (nPoints < config.minPointsForGPU) {
+            gpuResult.errorMessage = "Circuit too small for GPU (" + std::to_string(nPoints) + " < " + std::to_string(config.minPointsForGPU) + ")";
+        } else if (!memory_allocated) {
+            gpuResult.errorMessage = "GPU memory not allocated";
+        } else {
+            gpuResult.errorMessage = "GPU not suitable for this circuit size";
+        }
         return gpuResult;
     }
     
