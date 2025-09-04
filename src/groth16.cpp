@@ -66,8 +66,8 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
         std::cerr << "          Using GPU acceleration for Multiexp A..." << std::endl;
         GPU_Integration::g_gpuG1MSM->run(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
     } else {
-        std::cerr << "          Using CPU multiMulByScalar for Multiexp A..." << std::endl;
-        E.g1.multiMulByScalar(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
+        std::cerr << "          Using CPU multiMulByScalarMSM for Multiexp A..." << std::endl;
+        E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
     }
     
     auto multiexpAEnd = std::chrono::high_resolution_clock::now();
@@ -86,8 +86,8 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
         std::cerr << "          Using GPU acceleration for Multiexp B1..." << std::endl;
         GPU_Integration::g_gpuG1MSM->run(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
     } else {
-        std::cerr << "          Using CPU multiMulByScalar for Multiexp B1..." << std::endl;
-        E.g1.multiMulByScalar(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
+        std::cerr << "          Using CPU multiMulByScalarMSM for Multiexp B1..." << std::endl;
+        E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
     }
     
     auto multiexpB1End = std::chrono::high_resolution_clock::now();
@@ -106,8 +106,8 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
         std::cerr << "          Using GPU acceleration for Multiexp B2..." << std::endl;
         GPU_Integration::g_gpuG2MSM->run(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
     } else {
-        std::cerr << "          Using CPU multiMulByScalar for Multiexp B2..." << std::endl;
-        E.g2.multiMulByScalar(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
+        std::cerr << "          Using CPU multiMulByScalarMSM for Multiexp B2..." << std::endl;
+        E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
     }
     
     auto multiexpB2End = std::chrono::high_resolution_clock::now();
