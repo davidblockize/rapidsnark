@@ -4,11 +4,7 @@
 #endif
 
 // Disable problematic math.h features
-#define _GLIBCXX_USE_FLOAT128 0
-#define __STDC_NO_ATOMICS__ 1
-#define __STDC_NO_COMPLEX__ 1
-#define __STDC_NO_THREADS__ 1
-#define __STDC_NO_VLA__ 1
+// Note: These macros are now set via CMake flags
 
 // Include CUDA headers
 #include <cuda_runtime.h>
