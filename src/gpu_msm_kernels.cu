@@ -23,32 +23,43 @@
 #pragma GCC diagnostic ignored "-Wformat-truncation"
 #endif
 
-// Forward declarations for AltBn128 structures
-// These would need to match the actual structure definitions
+// Correct AltBn128 structure definitions matching the actual implementation
+#define Fq_N64 4
+
+typedef uint64_t FqRawElement[Fq_N64];
+
+typedef struct __attribute__((__packed__)) {
+    int32_t shortVal;
+    uint32_t type;
+    FqRawElement longVal;
+} FqElement;
+
+// G1 structures
 struct G1PointAffine {
-    uint64_t x[4];  // 256-bit field element
-    uint64_t y[4];  // 256-bit field element
+    FqElement x;  // Correct FqElement structure
+    FqElement y;  // Correct FqElement structure
 };
 
 struct G1Point {
-    uint64_t x[4];  // 256-bit field element
-    uint64_t y[4];  // 256-bit field element
-    uint64_t z[4];  // 256-bit field element (projective coordinates)
-    uint64_t zz[4]; // z^2
-    uint64_t zzz[4]; // z^3
+    FqElement x;   // Correct FqElement structure
+    FqElement y;   // Correct FqElement structure
+    FqElement z;   // Correct FqElement structure (projective coordinates)
+    FqElement zz;  // z^2
+    FqElement zzz; // z^3
 };
 
+// G2 structures (Fp2 field)
 struct G2PointAffine {
-    uint64_t x[8];  // 512-bit field element (Fp2)
-    uint64_t y[8];  // 512-bit field element (Fp2)
+    FqElement x[2];  // Fp2 = [a, b] where a,b are Fp elements
+    FqElement y[2];  // Fp2 = [a, b] where a,b are Fp elements
 };
 
 struct G2Point {
-    uint64_t x[8];  // 512-bit field element
-    uint64_t y[8];  // 512-bit field element
-    uint64_t z[8];  // 512-bit field element
-    uint64_t zz[8]; // z^2
-    uint64_t zzz[8]; // z^3
+    FqElement x[2];   // Fp2 field element
+    FqElement y[2];   // Fp2 field element
+    FqElement z[2];   // Fp2 field element (projective coordinates)
+    FqElement zz[2];  // z^2
+    FqElement zzz[2]; // z^3
 };
 
 

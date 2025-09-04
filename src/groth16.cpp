@@ -60,13 +60,10 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     uint32_t sW = sizeof(wtns[0]);
     typename Engine::G1Point pi_a;
     
-    // Try GPU acceleration first, fall back to CPU if not available
-    if (GPU_Integration::isGPUAccelerationAvailable()) {
-        std::cerr << "          Using GPU acceleration for Multiexp A..." << std::endl;
-        GPU_Integration::g_gpuG1MSM->run(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
-    } else {
-        E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
-    }
+    // TEMPORARILY DISABLE GPU - Mathematical correctness issues detected
+    // TODO: Fix GPU implementation to match CPU field arithmetic exactly
+    std::cerr << "          Using CPU implementation for Multiexp A (GPU disabled for correctness)..." << std::endl;
+    E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
     
     auto multiexpAEnd = std::chrono::high_resolution_clock::now();
     auto multiexpADuration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpAEnd - multiexpAStart);
@@ -79,13 +76,10 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     auto multiexpB1Start = std::chrono::high_resolution_clock::now();
     typename Engine::G1Point pib1;
     
-    // Try GPU acceleration first, fall back to CPU if not available
-    if (GPU_Integration::isGPUAccelerationAvailable()) {
-        std::cerr << "          Using GPU acceleration for Multiexp B1..." << std::endl;
-        GPU_Integration::g_gpuG1MSM->run(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
-    } else {
-        E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
-    }
+    // TEMPORARILY DISABLE GPU - Mathematical correctness issues detected
+    // TODO: Fix GPU implementation to match CPU field arithmetic exactly
+    std::cerr << "          Using CPU implementation for Multiexp B1 (GPU disabled for correctness)..." << std::endl;
+    E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
     
     auto multiexpB1End = std::chrono::high_resolution_clock::now();
     auto multiexpB1Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB1End - multiexpB1Start);
@@ -98,13 +92,10 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     auto multiexpB2Start = std::chrono::high_resolution_clock::now();
     typename Engine::G2Point pi_b;
     
-    // Try GPU acceleration first, fall back to CPU if not available
-    if (GPU_Integration::isGPUAccelerationAvailable()) {
-        std::cerr << "          Using GPU acceleration for Multiexp B2..." << std::endl;
-        GPU_Integration::g_gpuG2MSM->run(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
-    } else {
-        E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
-    }
+    // TEMPORARILY DISABLE GPU - Mathematical correctness issues detected
+    // TODO: Fix GPU implementation to match CPU field arithmetic exactly
+    std::cerr << "          Using CPU implementation for Multiexp B2 (GPU disabled for correctness)..." << std::endl;
+    E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
     
     auto multiexpB2End = std::chrono::high_resolution_clock::now();
     auto multiexpB2Duration = std::chrono::duration_cast<std::chrono::milliseconds>(multiexpB2End - multiexpB2Start);

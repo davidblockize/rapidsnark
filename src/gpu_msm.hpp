@@ -73,8 +73,8 @@ struct GPUMSMConfig {
     bool enableStreams;            // Use CUDA streams for overlap
     
     GPUMSMConfig() : 
-        minPointsForGPU(100000),   // Use GPU for circuits with 100k+ points
-        maxPointsPerBatch(1000000), // Process up to 1M points per batch
+        minPointsForGPU(500000),   // Use GPU for circuits with 500k+ points (increased threshold)
+        maxPointsPerBatch(2000000), // Process up to 2M points per batch
         threadsPerBlock(256),
         maxBlocks(65535),
         enablePinnedMemory(true),

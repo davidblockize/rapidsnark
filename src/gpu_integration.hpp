@@ -61,7 +61,13 @@ public:
                 
                 std::cerr << "GPU MSM completed in " << totalDuration.count() << " μs" << std::endl;
                 gpuMSM->printPerformanceStats(gpuResult);
-                return;
+                
+                // Performance check: if GPU is significantly slower than expected, fall back to CPU
+                if (gpuResult.transferTime > gpuResult.gpuTime * 10) {
+                    std::cerr << "GPU transfer overhead too high, falling back to CPU for better performance" << std::endl;
+                } else {
+                    return; // GPU was successful and efficient
+                }
             } else {
                 std::cerr << "GPU MSM failed: " << gpuResult.errorMessage << std::endl;
                 std::cerr << "Falling back to CPU implementation" << std::endl;
