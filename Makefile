@@ -18,6 +18,11 @@ host_gpu:
 		echo "Please ensure you have an NVIDIA GPU with proper drivers."; \
 		exit 1; \
 	fi
+	@echo "Setting up CUDA compatibility flags..."
+	@if grep -q "_Float128" /usr/include/math.h 2>/dev/null; then \
+		echo "Warning: _Float128 detected in math.h. Using compatibility flags."; \
+		export CMAKE_CUDA_FLAGS="-Xcompiler -D_Float128=__float128 -Xcompiler -Wno-error=unused-command-line-argument"; \
+	fi
 	rm -rf build_prover_gpu && mkdir build_prover_gpu && cd build_prover_gpu && \
 	cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../package_gpu -DUSE_GPU_ACCELERATION=ON && \
 	make -j$(nproc) -vvv && make install

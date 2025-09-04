@@ -56,6 +56,13 @@ endif()
 if(USE_GPU_ACCELERATION)
     # Check for CUDA
     find_package(CUDA REQUIRED)
+    
+    # Set CUDA compiler flags to fix compatibility issues
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D_Float128=__float128")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-error=unused-command-line-argument")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-unused-command-line-argument")
+    
+    # Enable CUDA language
     enable_language(CUDA)
     
     # Set CUDA properties
@@ -66,6 +73,7 @@ if(USE_GPU_ACCELERATION)
     
     message("CUDA Version: ${CUDA_VERSION}")
     message("CUDA Libraries: ${CUDA_LIBRARIES}")
+    message("CUDA Flags: ${CMAKE_CUDA_FLAGS}")
     
     # Check for GPU availability
     execute_process(

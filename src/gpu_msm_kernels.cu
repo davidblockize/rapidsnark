@@ -3,6 +3,14 @@
 #include <stdint.h>
 #include <stdio.h>
 
+// Fix for _Float128 compatibility issues
+#ifndef _Float128
+#define _Float128 __float128
+#endif
+
+// Disable problematic math.h features
+#define _GLIBCXX_USE_FLOAT128 0
+
 // Forward declarations for AltBn128 structures
 // These would need to match the actual structure definitions
 struct G1PointAffine {

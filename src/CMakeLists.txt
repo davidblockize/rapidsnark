@@ -17,6 +17,13 @@ endif()
 # GPU Acceleration Support
 if(USE_GPU_ACCELERATION)
     add_definitions(-DUSE_GPU_ACCELERATION)
+    
+    # Set additional CUDA compiler flags for compatibility
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -D_Float128=__float128")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-error=unused-command-line-argument")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-unused-command-line-argument")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-error=deprecated-declarations")
+    set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-deprecated-declarations")
 endif()
 
 if(USE_ASM AND ARCH MATCHES "x86_64")
