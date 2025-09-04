@@ -130,33 +130,50 @@ __device__ __forceinline__ void field_mul(uint64_t* result, const uint64_t* a, c
 }
 
 // Elliptic curve point operations
+// NOTE: These functions are disabled due to structure compatibility issues
+// GPU acceleration is currently disabled in favor of CPU implementation
+/*
 __device__ __forceinline__ void point_add(G1Point* result, const G1Point* a, const G1PointAffine* b) {
     // Simplified point addition - in practice, this would be much more complex
     // This is a placeholder implementation
     
-    if (a->z[0] == 0 && a->z[1] == 0 && a->z[2] == 0 && a->z[3] == 0) {
-        // a is point at infinity, result = b
-        for (int i = 0; i < 4; i++) {
-            result->x[i] = b->x[i];
-            result->y[i] = b->y[i];
-            result->z[i] = (i == 0) ? 1 : 0;
-            result->zz[i] = (i == 0) ? 1 : 0;
-            result->zzz[i] = (i == 0) ? 1 : 0;
+    // Check if a is point at infinity (z is zero)
+    bool isZero = true;
+    for (int i = 0; i < 4; i++) {
+        if (a->z.longVal[i] != 0) {
+            isZero = false;
+            break;
         }
+    }
+    
+    if (isZero) {
+        // a is point at infinity, result = b
+        result->x = b->x;
+        result->y = b->y;
+        // Set z to 1 (point at infinity in projective coordinates)
+        for (int i = 0; i < 4; i++) {
+            result->z.longVal[i] = (i == 0) ? 1 : 0;
+            result->zz.longVal[i] = (i == 0) ? 1 : 0;
+            result->zzz.longVal[i] = (i == 0) ? 1 : 0;
+        }
+        result->z.type = 0x40000000; // MONTGOMERY type
+        result->zz.type = 0x40000000;
+        result->zzz.type = 0x40000000;
         return;
     }
     
     // Mixed addition formula (simplified)
     // In practice, this would use the complete mixed addition formula
-    field_add(result->x, a->x, b->x);
-    field_add(result->y, a->y, b->y);
-    for (int i = 0; i < 4; i++) {
-        result->z[i] = a->z[i];
-        result->zz[i] = a->zz[i];
-        result->zzz[i] = a->zzz[i];
-    }
+    field_add(result->x.longVal, a->x.longVal, b->x.longVal);
+    field_add(result->y.longVal, a->y.longVal, b->y.longVal);
+    // Copy z coordinates
+    result->z = a->z;
+    result->zz = a->zz;
+    result->zzz = a->zzz;
 }
+*/
 
+/*
 __device__ __forceinline__ void point_sub(G1Point* result, const G1Point* a, const G1PointAffine* b) {
     // Point subtraction: a - b = a + (-b)
     G1PointAffine neg_b;
@@ -166,7 +183,9 @@ __device__ __forceinline__ void point_sub(G1Point* result, const G1Point* a, con
     }
     point_add(result, a, &neg_b);
 }
+*/
 
+/*
 __device__ __forceinline__ void point_copy(G1Point* result, const G1Point* src) {
     for (int i = 0; i < 4; i++) {
         result->x[i] = src->x[i];
@@ -186,7 +205,9 @@ __device__ __forceinline__ void point_zero(G1Point* result) {
         result->zzz[i] = 0;
     }
 }
+*/
 
+/*
 // Overloaded point_add for G1Point* parameters
 __device__ __forceinline__ void point_add(G1Point* result, const G1Point* a, const G1Point* b) {
     // Simplified point addition for projective coordinates
@@ -207,7 +228,9 @@ __device__ __forceinline__ void point_add(G1Point* result, const G1Point* a, con
     // For now, just copy a to result (placeholder)
     point_copy(result, a);
 }
+*/
 
+/*
 // Scalar slicing kernel
 __global__ void scalarSlicingKernel(
     const uint8_t* scalars,
@@ -449,7 +472,9 @@ extern "C" void launchScalarSlicingKernel(
         printf("Scalar slicing kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
+*/
 
+/*
 extern "C" void launchBucketAccumulationKernel(
     const G1PointAffine* bases,
     const int32_t* slicedScalars,
@@ -471,6 +496,7 @@ extern "C" void launchBucketAccumulationKernel(
         printf("Bucket accumulation kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
+*/
 
 // Restore GCC diagnostics
 #ifdef __GNUC__
