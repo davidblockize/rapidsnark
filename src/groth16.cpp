@@ -61,10 +61,9 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     typename Engine::G1Point pi_a;
     
     // Try GPU acceleration first, fall back to CPU if not available
-    if (GPU_Integration::isGPUAvailable()) {
+    if (GPU_Integration::isGPUAccelerationAvailable()) {
         std::cerr << "          Using GPU acceleration for Multiexp A..." << std::endl;
-        E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
-        // GPU_Integration::runGPUMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
+        GPU_Integration::g_gpuG1MSM->run(pi_a, pointsA, (uint8_t *)wtns, sW, nVars, 0);
     } else {
         E.g1.multiMulByScalarMSM(pi_a, pointsA, (uint8_t *)wtns, sW, nVars);
     }
@@ -81,10 +80,9 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     typename Engine::G1Point pib1;
     
     // Try GPU acceleration first, fall back to CPU if not available
-    if (GPU_Integration::isGPUAvailable()) {
+    if (GPU_Integration::isGPUAccelerationAvailable()) {
         std::cerr << "          Using GPU acceleration for Multiexp B1..." << std::endl;
-        // GPU_Integration::runGPUMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
-        E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
+        GPU_Integration::g_gpuG1MSM->run(pib1, pointsB1, (uint8_t *)wtns, sW, nVars, 0);
     } else {
         E.g1.multiMulByScalarMSM(pib1, pointsB1, (uint8_t *)wtns, sW, nVars);
     }
@@ -101,10 +99,9 @@ std::unique_ptr<Proof<Engine>> Prover<Engine>::prove(typename Engine::FrElement 
     typename Engine::G2Point pi_b;
     
     // Try GPU acceleration first, fall back to CPU if not available
-    if (GPU_Integration::isGPUAvailable()) {
+    if (GPU_Integration::isGPUAccelerationAvailable()) {
         std::cerr << "          Using GPU acceleration for Multiexp B2..." << std::endl;
-        E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
-        // GPU_Integration::runGPUMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
+        GPU_Integration::g_gpuG2MSM->run(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars, 0);
     } else {
         E.g2.multiMulByScalarMSM(pi_b, pointsB2, (uint8_t *)wtns, sW, nVars);
     }
