@@ -22,7 +22,7 @@ private:
 public:
     GPUEnabledMSM(Curve &_g) : g(_g), gpuAvailable(false) {
         // Initialize GPU MSM
-        gpuMSM = std::make_unique<GPU_MSM::GPUMSM<Curve>>(gpuConfig);
+        gpuMSM = std::unique_ptr<GPU_MSM::GPUMSM<Curve>>(new GPU_MSM::GPUMSM<Curve>(gpuConfig));
         gpuAvailable = gpuMSM->initialize();
         
         if (gpuAvailable) {
@@ -77,7 +77,7 @@ public:
         gpuConfig = config;
         if (gpuMSM) {
             gpuMSM->cleanup();
-            gpuMSM = std::make_unique<GPU_MSM::GPUMSM<Curve>>(gpuConfig);
+            gpuMSM = std::unique_ptr<GPU_MSM::GPUMSM<Curve>>(new GPU_MSM::GPUMSM<Curve>(gpuConfig));
             gpuAvailable = gpuMSM->initialize();
         }
     }

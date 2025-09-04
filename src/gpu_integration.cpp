@@ -15,10 +15,10 @@ void initializeGPUAcceleration() {
         std::cerr << "Initializing GPU acceleration..." << std::endl;
         
         // Initialize G1 MSM
-        g_gpuG1MSM = std::make_unique<GPUEnabledG1MSM>(AltBn128::Engine::engine.g1);
+        g_gpuG1MSM = std::unique_ptr<GPUEnabledG1MSM>(new GPUEnabledG1MSM(AltBn128::Engine::engine.g1));
         
         // Initialize G2 MSM
-        g_gpuG2MSM = std::make_unique<GPUEnabledG2MSM>(AltBn128::Engine::engine.g2);
+        g_gpuG2MSM = std::unique_ptr<GPUEnabledG2MSM>(new GPUEnabledG2MSM(AltBn128::Engine::engine.g2));
         
         std::cerr << "GPU acceleration initialized successfully" << std::endl;
         
