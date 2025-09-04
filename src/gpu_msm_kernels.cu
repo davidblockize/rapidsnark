@@ -1,9 +1,27 @@
-// Minimal CUDA kernel implementation - avoid C++ standard library conflicts
-#include <cuda_runtime.h>
-#include <stdint.h>
+// Fix for _Float128 compatibility issues - MUST be first
+#ifndef _Float128
+#define _Float128 __float128
+#endif
 
-// Avoid including stdio.h to prevent conflicts
-// #include <stdio.h>
+// Disable problematic math.h features
+#define _GLIBCXX_USE_FLOAT128 0
+#define __STDC_NO_ATOMICS__ 1
+#define __STDC_NO_COMPLEX__ 1
+#define __STDC_NO_THREADS__ 1
+#define __STDC_NO_VLA__ 1
+
+// Include CUDA headers
+#include <cuda_runtime.h>
+#include <cuda.h>
+#include <stdint.h>
+#include <stdio.h>
+
+// Additional compatibility fixes
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#pragma GCC diagnostic ignored "-Wformat-truncation"
+#endif
 
 // Forward declarations for AltBn128 structures
 // These would need to match the actual structure definitions
@@ -353,7 +371,7 @@ extern "C" void launchG1MSMKernel(
     
     cudaError_t error = cudaGetLastError();
     if (error != cudaSuccess) {
-        // printf("CUDA kernel launch failed: %s\n", cudaGetErrorString(error));
+        printf("CUDA kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
 
@@ -370,7 +388,7 @@ extern "C" void launchG2MSMKernel(
     
     // G2 implementation would be similar but with larger field elements
     // This is a placeholder - actual implementation would be much more complex
-    // printf("G2 MSM kernel not yet implemented\n");
+    printf("G2 MSM kernel not yet implemented\n");
 }
 
 extern "C" void launchScalarSlicingKernel(
@@ -391,7 +409,7 @@ extern "C" void launchScalarSlicingKernel(
     
     cudaError_t error = cudaGetLastError();
     if (error != cudaSuccess) {
-        // printf("Scalar slicing kernel launch failed: %s\n", cudaGetErrorString(error));
+        printf("Scalar slicing kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
 
@@ -413,8 +431,11 @@ extern "C" void launchBucketAccumulationKernel(
     
     cudaError_t error = cudaGetLastError();
     if (error != cudaSuccess) {
-        // printf("Bucket accumulation kernel launch failed: %s\n", cudaGetErrorString(error));
+        printf("Bucket accumulation kernel launch failed: %s\n", cudaGetErrorString(error));
     }
 }
 
-// End of CUDA kernels
+// Restore GCC diagnostics
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
