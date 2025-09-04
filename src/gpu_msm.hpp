@@ -174,24 +174,24 @@ private:
 
 // CUDA kernel declarations (implemented in .cu files)
 extern "C" {
-    // G1 MSM kernels
+    // G1 MSM kernels - using void pointers to avoid type dependencies
     void launchG1MSMKernel(
-        const AltBn128::G1PointAffine* bases,
+        const void* bases,
         const uint8_t* scalars,
-        AltBn128::G1Point* buckets,
-        AltBn128::G1Point* result,
+        void* buckets,
+        void* result,
         uint64_t nPoints,
         uint64_t scalarSize,
         uint64_t bitsPerChunk,
         uint64_t nBuckets,
         cudaStream_t stream);
     
-    // G2 MSM kernels
+    // G2 MSM kernels - using void pointers to avoid type dependencies
     void launchG2MSMKernel(
-        const AltBn128::G2PointAffine* bases,
+        const void* bases,
         const uint8_t* scalars,
-        AltBn128::G2Point* buckets,
-        AltBn128::G2Point* result,
+        void* buckets,
+        void* result,
         uint64_t nPoints,
         uint64_t scalarSize,
         uint64_t bitsPerChunk,
@@ -210,9 +210,9 @@ extern "C" {
         cudaStream_t stream);
     
     void launchBucketAccumulationKernel(
-        const AltBn128::G1PointAffine* bases,
+        const void* bases,
         const int32_t* slicedScalars,
-        AltBn128::G1Point* buckets,
+        void* buckets,
         uint64_t nPoints,
         uint64_t nChunks,
         uint64_t nBuckets,

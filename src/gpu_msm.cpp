@@ -200,7 +200,7 @@ GPUMSMResult GPUMSM<Curve>::computeMSM(
         // Calculate optimal chunk size if not provided
         if (bitsPerChunk == 0) {
             bitsPerChunk = std::min(16ULL, std::max(3ULL, 
-                static_cast<uint64_t>(std::log2(static_cast<double>(nPoints)) / 2)));
+                static_cast<unsigned long long>(std::log2(static_cast<double>(nPoints)) / 2)));
         }
         
         const uint64_t nBuckets = 1 << (bitsPerChunk - 1);
